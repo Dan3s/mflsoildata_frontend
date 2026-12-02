@@ -9,7 +9,7 @@ export interface AppConfig {
 
 export const baseConfig: AppConfig = {
   name: "default",
-  displayName: "CGIAR Soil - GHG Datahub",
+  displayName: "Soil Health Data Hub",
   about: {
     title: "Sobre la plataforma",
     description: "Estructura base lista para agregar secciones y vistas.",

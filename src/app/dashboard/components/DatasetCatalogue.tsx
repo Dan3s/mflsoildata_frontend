@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Search, X, Loader2, Database, ShieldCheck, Pencil, Check, Globe, Tag, Landmark, Layers, ArrowRight, Map as MapIcon, BarChart3, Download as DownloadIcon, Lock, FileSpreadsheet } from "lucide-react";
 import { ApiError, dashboardService, datasetService, downloadService } from "@/app/services";
 import KeywordsPicker, { keywordLabels, toTerms } from "./KeywordsPicker";
+import AuthorizedUsersPicker from "./AuthorizedUsersPicker";
 import MatrixBadge from "./MatrixBadge";
 import { LicenseSelect } from "./LicenseSelect";
 import { yearMatches } from "./datasetYear";
@@ -278,7 +279,7 @@ function DatasetRow({ item, onOpen, query, accessible }: { item: DatasetCatalogu
 
 // ── Detail / edit modal ───────────────────────────────────────────────────────
 
-const CSV_FIELDS = new Set(["expected_matrices", "authorized_users", "related_publications", "sampling_type"]);
+const CSV_FIELDS = new Set(["expected_matrices", "related_publications", "sampling_type"]);
 
 /** Filled by the reviewing team only. The API returns 403 if a plain editor sends them. */
 const QC_FIELDS = new Set(["quality_controlled", "qc_status", "qc_date", "qc_by", "qc_notes", "data_last_updated"]);
@@ -387,6 +388,8 @@ function DatasetDetailModal({
   // Keywords carry an AGROVOC URI alongside the label, so they cannot ride in
   // the flat string form the other fields use without losing the URI.
   const [keywordTerms, setKeywordTerms] = useState<AgrovocTerm[]>([]);
+  // People allowed into a RESTRICTED dataset, by e-mail: they need not have signed in yet.
+  const [authorized, setAuthorized] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -423,6 +426,7 @@ function DatasetDetailModal({
       }
     }
     setKeywordTerms(toTerms(meta?.keywords));
+    setAuthorized(Array.isArray(meta?.authorized_users) ? (meta?.authorized_users as string[]) : []);
     if (!f.access_level) f.access_level = "PRIVATE";
     if (!f.qc_status) f.qc_status = "NOT_REVIEWED";
     setForm(f);
@@ -436,7 +440,7 @@ function DatasetDetailModal({
     for (const [key, value] of Object.entries(form)) {
       // Never send QC fields we are not allowed to set: the request would 403 as a whole.
       if (QC_FIELDS.has(key) && !canEditQc) continue;
-      if (key === "keywords") continue;
+      if (key === "keywords" || key === "authorized_users") continue;
       if (key === "quality_controlled") {
         payload[key] = Boolean(value);
       } else if (CSV_FIELDS.has(key)) {
@@ -447,6 +451,8 @@ function DatasetDetailModal({
         payload[key] = s === "" ? null : s;
       }
     }
+    // A public dataset needs no list. A private one keeps whoever was already on it (its owner).
+    payload.authorized_users = form.access_level === "PUBLIC" || authorized.length === 0 ? null : authorized;
     return payload as ProjectMetadataUpsert;
   };
 
@@ -542,14 +548,18 @@ function DatasetDetailModal({
                     <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{t("detail.qcNotice")}</p>
                   ) : null}
                   <div className="grid gap-3 sm:grid-cols-2">
-                    {section.fields.map((field) => (
-                      <label key={field} className={`block ${TEXTAREA_FIELDS.has(field) ? "sm:col-span-2" : ""}`}>
+                    {section.fields.map((field) =>
+                      // The list only means something for a restricted dataset.
+                      field === "authorized_users" && form.access_level !== "RESTRICTED" ? null : (
+                      <label key={field} className={`block ${TEXTAREA_FIELDS.has(field) || field === "authorized_users" ? "sm:col-span-2" : ""}`}>
                         <span className="mb-1 block text-xs font-medium text-gray-600">
                           {t(`fields.${field}`)}
                           {field === "license" ? <span className="text-red-500"> *</span> : null}
                         </span>
                         {field === "keywords" ? (
                           <KeywordsPicker value={keywordTerms} onChange={setKeywordTerms} />
+                        ) : field === "authorized_users" ? (
+                          <AuthorizedUsersPicker value={authorized} onChange={setAuthorized} />
                         ) : field === "quality_controlled" ? (
                           <input type="checkbox" checked={Boolean(form[field])} onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.checked }))} className="accent-brand-700" />
                         ) : field === "access_level" ? (
@@ -593,7 +603,8 @@ function DatasetDetailModal({
                         )}
                         {CSV_FIELDS.has(field) ? <span className="mt-0.5 block text-[10px] text-gray-400">{t("fields.listHint")}</span> : null}
                       </label>
-                    ))}
+                      ),
+                    )}
                   </div>
                 </div>
               ))}

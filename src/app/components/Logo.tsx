@@ -3,7 +3,7 @@ type LogoProps = {
 };
 
 /**
- * MFL Platform logo — isometric soil-profile cube: green top with a sprout +
+ * Soil Health Data Hub logo — isometric soil-profile cube: green top with a sprout +
  * cycle + plus signs (soil health), brown horizons with soil texture on the
  * right, and a data (bar chart) face on the left. Fixed colors by design.
  */
@@ -15,7 +15,7 @@ export default function Logo({ className = "h-9 w-9" }: LogoProps) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="MFL Platform"
+      aria-label="Soil Health Data Hub"
     >
       <polygon points="28,29 70,50 70,106 28,85" fill="#14532d" />
       <g transform="matrix(42,21,0,56,28,29)">

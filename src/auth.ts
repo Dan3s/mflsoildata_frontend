@@ -85,6 +85,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   providers: [Keycloak({ issuer: keycloakIssuer() })],
   session: { strategy: "jwt" },
+  // Browsers share cookies across every port of "localhost". Another Auth.js app running there
+  // writes the same "authjs.session-token", encrypted with ITS secret, and this one then logs
+  // "JWTSessionError: no matching decryption secret" on every page. In development this app's
+  // session cookie gets a name of its own; production (a host of its own) keeps the default.
+  ...(process.env.NODE_ENV === "development"
+    ? {
+        cookies: {
+          sessionToken: {
+            name: "shdh.session-token",
+            options: { httpOnly: true, sameSite: "lax" as const, path: "/", secure: false },
+          },
+        },
+      }
+    : {}),
   callbacks: {
     async jwt({ token, account }) {
       // Initial sign-in: persist tokens and roles.

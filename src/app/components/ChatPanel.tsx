@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef, useState } from "react";
-import { Bot, Send, X } from "lucide-react";
+import { Bot, Info, Send, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { signIn, useSession } from "next-auth/react";
 import { chatService, ApiError, type ChatTurn } from "@/app/services";
@@ -103,7 +103,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
     <div
       role="dialog"
       aria-label={t("title")}
-      className={`fixed bottom-[5rem] right-5 z-50 max-h-[calc(100vh-7rem)] h-[28rem] w-80 max-w-[calc(100vw-2.5rem)] flex-col rounded-2xl border border-gray-200 bg-white shadow-xl ${open ? "flex" : "hidden"}`}
+      className={`fixed bottom-5 right-5 z-50 max-h-[calc(100vh-2.5rem)] h-[28rem] w-80 max-w-[calc(100vw-2.5rem)] flex-col rounded-2xl border border-gray-200 bg-white shadow-xl ${open ? "flex" : "hidden"}`}
     >
       <div className="flex items-center justify-between rounded-t-2xl bg-brand-800 px-4 py-3 text-white">
         <span className="flex items-center gap-2 text-sm font-semibold">
@@ -114,6 +114,12 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
           <X className="h-4 w-4" />
         </button>
       </div>
+
+      {/* Always in view: the assistant runs on a free model and what is typed goes to Google. */}
+      <p className="flex items-start gap-2 border-b border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-900">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span>{t("freeTier")}</span>
+      </p>
 
       {!isSignedIn ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center text-sm text-gray-600">
