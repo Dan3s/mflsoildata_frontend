@@ -35,6 +35,7 @@ export const downloadService = {
       ...toQuery(query),
       format: query.format ?? "xlsx",
       include_metadata: query.include_metadata,
+      lang: query.lang,
     }),
 
   /** Descargas recientes del usuario (opcional, para el panel lateral). */

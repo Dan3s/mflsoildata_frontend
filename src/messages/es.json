@@ -1,7 +1,7 @@
 {
   "common": {
-    "appName": "Soil - GHG Datahub",
-    "appSubtitle": "Multifunctional Landscapes",
+    "appName": "Soil Health Data Hub",
+    "appSubtitle": "CGIAR",
     "signIn": "Iniciar Sesión",
     "goToDashboard": "Ir al dashboard",
     "signOut": "Cerrar sesión",
@@ -12,7 +12,8 @@
   "chat": {
     "title": "Asistente de IA",
     "close": "Cerrar chat",
-    "emptyState": "Pregúntame sobre los datasets, sitios, muestras o variables de la plataforma.",
+    "emptyState": "Pregúntame cómo usar la plataforma (cargar datos, llenar la plantilla, graficar, descargar) o sobre los datasets de demostración.",
+    "freeTier": "Este asistente usa la capa gratuita de Google Gemini: puede ser lento, no estar disponible o equivocarse, y lo que escribas se envía a Google. No incluyas datos personales ni confidenciales y verifica lo importante.",
     "inputPlaceholder": "Escribe una pregunta…",
     "send": "Enviar",
     "thinking": "Pensando…",
@@ -1039,6 +1040,8 @@
       "searchPeople": "Buscar por nombre o correo…",
       "noPeople": "Sin resultados. Escribe al menos 2 letras del nombre o correo.",
       "removePerson": "Quitar",
+      "addEmail": "Agregar {email}",
+      "peopleHint": "¿Aún no está en la plataforma? Escribe su correo institucional y pulsa Enter: tendrá acceso la primera vez que inicie sesión con él.",
       "spatialTypes": {
         "POINT": "Puntos",
         "LINE": "Líneas",
@@ -1172,7 +1175,11 @@
       "subtitle": "Seleccione las variables a exportar",
       "empty": "No hay variables disponibles.",
       "narrowed": "Solo se muestran las variables que existen en tu selección ({shown} de {total}).",
-      "searchPlaceholder": "Buscar variable…"
+      "searchPlaceholder": "Buscar variable…",
+      "noMatrix": "Sin matriz",
+      "groupCount": "{chosen} de {total} seleccionadas",
+      "groupSelect": "Seleccionar todas",
+      "groupClear": "Quitar"
     },
     "dateRange": {
       "title": "Rango de Fechas",
@@ -1185,7 +1192,7 @@
     },
     "export": {
       "title": "Configuración de Exportación",
-      "subtitle": "Recibirás una tabla (una fila por medición), no un mapa ni una imagen.",
+      "subtitle": "Recibes una tabla con el mismo formato de la plantilla de carga (una fila por muestra y una columna por variable), para que puedas volver a subirla tal cual.",
       "fileFormat": "Formato de Archivo",
       "excelLabel": "Excel (.xlsx)",
       "excelSub": "Recomendado para análisis",
@@ -1201,6 +1208,7 @@
       "sites": "Sitios:",
       "variables": "Variables:",
       "estimatedRecords": "Registros estimados:",
+      "fileRows": "Filas del archivo (una por muestra):",
       "calculating": "calculando…",
       "incompleteTitle": "Selección incompleta",
       "incompleteBody": "Para poder descargar falta elegir: {items}.",
@@ -1390,7 +1398,7 @@
     "subtitle": "Accede con tu cuenta institucional. Te llevaremos al inicio de sesión seguro.",
     "expiredBanner": "Tu sesión expiró. Te estamos redirigiendo para volver a iniciar sesión…",
     "button": "Iniciar Sesión",
-    "footerNote": "El registro, la verificación de correo y la recuperación de contraseña se gestionan en la pantalla de acceso.",
+    "footerNote": "Usa tu correo institucional. El acceso a los datasets restringidos lo otorgan los responsables de cada dataset.",
     "backHome": "← Volver al inicio"
   },
   "users": {

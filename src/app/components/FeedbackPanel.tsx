@@ -77,7 +77,7 @@ export default function FeedbackPanel({ open, onClose }: { open: boolean; onClos
     <div
       role="dialog"
       aria-label={t("title")}
-      className={`fixed bottom-[5rem] right-5 z-50 max-h-[calc(100vh-7rem)] w-80 max-w-[calc(100vw-2.5rem)] flex-col rounded-2xl border border-gray-200 bg-white shadow-xl ${open ? "flex" : "hidden"}`}
+      className={`fixed bottom-5 right-5 z-50 max-h-[calc(100vh-2.5rem)] w-80 max-w-[calc(100vw-2.5rem)] flex-col rounded-2xl border border-gray-200 bg-white shadow-xl ${open ? "flex" : "hidden"}`}
     >
       <div className="flex items-center justify-between rounded-t-2xl bg-brand-800 px-4 py-3 text-white">
         <span className="flex items-center gap-2 text-sm font-semibold">

@@ -19,6 +19,7 @@ import type {
   ProjectMetadataUpsert,
 } from "@/app/services";
 import { ApiError, datasetService, dataverseService, uploadService, userService } from "@/app/services";
+import AuthorizedUsersPicker from "./AuthorizedUsersPicker";
 import ManualRegistration from "./ManualRegistration";
 import ColumnGlossary from "./ColumnGlossary";
 import NewVariableModal from "./NewVariableModal";
@@ -345,7 +346,7 @@ function StepMetadata({
 
       {/* Stays in view while the long form scrolls: always one click from the way forward,
           and always says what is still missing instead of just being greyed out. */}
-      <div data-tour="up-continue" className="sticky bottom-20 z-10 rounded-2xl border border-gray-200 bg-white/95 px-5 py-3 shadow-lg backdrop-blur sm:bottom-3 sm:pr-36">
+      <div data-tour="up-continue" className="sticky bottom-36 z-10 rounded-2xl border border-gray-200 bg-white/95 px-5 py-3 shadow-lg backdrop-blur sm:bottom-3 sm:pr-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 text-sm">
             {choosing ? (
@@ -1438,99 +1439,6 @@ export const fichaChanges = (
   }
   return out;
 };
-
-/** Searchable people picker backed by the realm directory. */
-function AuthorizedUsersPicker({
-  value,
-  onChange,
-}: {
-  value: string[];
-  onChange: (emails: string[]) => void;
-}) {
-  const t = useTranslations("upload.ficha");
-  const [query, setQuery] = useState("");
-  const [options, setOptions] = useState<UserOption[]>([]);
-  const [searching, setSearching] = useState(false);
-
-  useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) {
-      setOptions([]);
-      return;
-    }
-    setSearching(true);
-    const timer = setTimeout(() => {
-      userService
-        .search(q)
-        .then(setOptions)
-        .catch(() => setOptions([]))
-        .finally(() => setSearching(false));
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  const add = (email: string) => {
-    if (!value.some((e) => e.toLowerCase() === email.toLowerCase())) onChange([...value, email]);
-    setQuery("");
-    setOptions([]);
-  };
-
-  return (
-    <div>
-      {value.length > 0 ? (
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {value.map((email) => (
-            <span key={email} className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs text-brand-900">
-              {email}
-              <button
-                type="button"
-                onClick={() => onChange(value.filter((e) => e !== email))}
-                aria-label={t("removePerson")}
-                className="text-brand-700 hover:text-brand-900"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="relative">
-        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("searchPeople")}
-          className="h-9 w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-3 text-sm outline-none focus:border-brand-400 focus:bg-white"
-        />
-        {query.trim().length >= 2 ? (
-          <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
-            {searching ? (
-              <p className="px-3 py-2 text-xs text-gray-500">...</p>
-            ) : options.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-gray-500">{t("noPeople")}</p>
-            ) : (
-              options.map((o) => (
-                <button
-                  key={o.email}
-                  type="button"
-                  onClick={() => add(o.email)}
-                  className="block w-full px-3 py-2 text-left text-sm hover:bg-gray-50"
-                >
-                  <span className="text-gray-800">{o.name || o.email}</span>
-                  <span className="ml-2 text-xs text-gray-500">
-                    {o.email}
-                    {o.organization ? " \u00b7 " + o.organization : ""}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
 
 /**
  * Authors are people: suggest the platform's own users (name or email) and still
