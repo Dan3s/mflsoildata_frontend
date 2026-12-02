@@ -8,6 +8,7 @@ import { Download, Info, Loader2, ChevronDown, Search, Check, Lock } from "lucid
 import type { FileFormat, FilterOption } from "@/app/services";
 import { downloadService, sitesService } from "@/app/services";
 import { MATRIX_OPTIONS } from "@/app/lib/matrixColors";
+import MatrixBadge from "./MatrixBadge";
 import { writeGlobalFilters } from "@/app/lib/globalFilters";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -281,6 +282,7 @@ export default function DownloadView({
   const [siteOptions, setSiteOptions] = useState<FilterOption[]>([]);
   const [loadingSites, setLoadingSites] = useState(false);
   const [estimate, setEstimate] = useState<number | null>(null);
+  const [sampleRows, setSampleRows] = useState<number | null>(null);
   const [estimating, setEstimating] = useState(false);
   const [siteSearch, setSiteSearch] = useState("");
   const [variableSearch, setVariableSearch] = useState("");
@@ -306,6 +308,26 @@ export default function DownloadView({
   );
   const filteredSites = useMemo(() => filterOptions(siteOptions, siteSearch), [siteOptions, siteSearch]);
   const filteredVariables = useMemo(() => filterOptions(visibleVariables, variableSearch), [visibleVariables, variableSearch]);
+  // Grouped by sample matrix, in the app's usual order (the same grouping the upload template uses),
+  // for whoever is only after one kind of sample.
+  const variableGroups = useMemo(() => {
+    const byMatrix = new Map<string, FilterOption[]>();
+    for (const option of filteredVariables) {
+      const matrix = option.matrix ?? "";
+      byMatrix.set(matrix, [...(byMatrix.get(matrix) ?? []), option]);
+    }
+    const known: string[] = [...MATRIX_OPTIONS];
+    const order = [
+      ...known.filter((m) => byMatrix.has(m)),
+      ...Array.from(byMatrix.keys()).filter((m) => m && !known.includes(m)),
+      ...(byMatrix.has("") ? [""] : []),
+    ];
+    // The group already says the matrix, so the " — SOIL" the label carries would only repeat it.
+    return order.map((matrix) => ({
+      matrix,
+      options: (byMatrix.get(matrix) ?? []).map((o) => (matrix ? { ...o, label: o.label.replace(` — ${matrix}`, "") } : o)),
+    }));
+  }, [filteredVariables]);
 
   const toggleItem = (
     setFn: React.Dispatch<React.SetStateAction<Set<string>>>,
@@ -465,6 +487,7 @@ export default function DownloadView({
   useEffect(() => {
     if (!isComplete) {
       setEstimate(null);
+      setSampleRows(null);
       return;
     }
 
@@ -474,10 +497,16 @@ export default function DownloadView({
       downloadService
         .estimate(filters)
         .then((response) => {
-          if (active) setEstimate(response.record_count);
+          if (active) {
+            setEstimate(response.record_count);
+            setSampleRows(response.sample_count ?? null);
+          }
         })
         .catch(() => {
-          if (active) setEstimate(null);
+          if (active) {
+            setEstimate(null);
+            setSampleRows(null);
+          }
         })
         .finally(() => {
           if (active) setEstimating(false);
@@ -504,6 +533,7 @@ export default function DownloadView({
       ...filters,
       format,
       include_metadata: includeMetadata,
+      lang: locale === "es" ? "es" : "en",
     });
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -701,13 +731,49 @@ export default function DownloadView({
               <OptionSearch value={variableSearch} onChange={setVariableSearch} placeholder={t("variables.searchPlaceholder")} />
             ) : null}
             <div className="max-h-96 overflow-y-auto pr-1">
-              <OptionGrid
-                options={filteredVariables}
-                selected={selectedVariables}
-                onToggle={(id) => toggleItem(setSelectedVariables, id)}
-                columns={1}
-                emptyLabel={variableSearch ? t("noMatches") : t("variables.empty")}
-              />
+              {filteredVariables.length === 0 ? (
+                <p className="text-sm text-gray-400">{variableSearch ? t("noMatches") : t("variables.empty")}</p>
+              ) : (
+                <div className="space-y-5">
+                  {variableGroups.map((group) => {
+                    const keys = group.options.map(optionKey);
+                    const chosen = keys.filter((k) => selectedVariables.has(k)).length;
+                    const allChosen = chosen === keys.length;
+                    return (
+                      <section key={group.matrix || "none"} aria-label={group.matrix || t("variables.noMatrix")}>
+                        <div className="mb-2 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            {group.matrix ? <MatrixBadge value={group.matrix} /> : <span className="text-xs font-medium text-gray-500">{t("variables.noMatrix")}</span>}
+                            <span className="text-xs text-gray-500">{t("variables.groupCount", { chosen, total: keys.length })}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedVariables((prev) => {
+                                const next = new Set(prev);
+                                for (const k of keys) {
+                                  if (allChosen) next.delete(k);
+                                  else next.add(k);
+                                }
+                                return next;
+                              })
+                            }
+                            className="text-xs font-medium text-brand-700 hover:text-brand-900"
+                          >
+                            {allChosen ? t("variables.groupClear") : t("variables.groupSelect")}
+                          </button>
+                        </div>
+                        <OptionGrid
+                          options={group.options}
+                          selected={selectedVariables}
+                          onToggle={(id) => toggleItem(setSelectedVariables, id)}
+                          columns={1}
+                        />
+                      </section>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </StepSection>
 
@@ -893,7 +959,7 @@ export default function DownloadView({
                 </div>
               ))}
               <div className="pt-2 border-t border-gray-100 flex justify-between text-sm">
-                <span className="text-gray-600">{t("summary.estimatedRecords")}</span>
+                <span className="text-gray-600">{t("summary.fileRows")}</span>
                 <span
                   className={`font-semibold ${
                     isComplete ? "text-brand-800" : "text-gray-400"
@@ -903,9 +969,9 @@ export default function DownloadView({
                     ? "—"
                     : estimating
                     ? t("summary.calculating")
-                    : estimate === null
+                    : sampleRows === null
                     ? "—"
-                    : estimate.toLocaleString(locale === "en" ? "en-US" : "es-CO")}
+                    : sampleRows.toLocaleString(locale === "en" ? "en-US" : "es-CO")}
                 </span>
               </div>
             </div>

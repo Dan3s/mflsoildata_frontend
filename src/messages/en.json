@@ -1,7 +1,7 @@
 {
   "common": {
-    "appName": "Soil - GHG Datahub",
-    "appSubtitle": "Multifunctional Landscapes",
+    "appName": "Soil Health Data Hub",
+    "appSubtitle": "CGIAR",
     "signIn": "Sign In",
     "goToDashboard": "Go to dashboard",
     "signOut": "Sign out",
@@ -12,7 +12,8 @@
   "chat": {
     "title": "AI Assistant",
     "close": "Close chat",
-    "emptyState": "Ask me about the datasets, sites, samples or variables on this platform.",
+    "emptyState": "Ask me how to use the platform (loading data, filling the template, charting, downloading) or about the demo datasets.",
+    "freeTier": "This assistant runs on the free tier of Google Gemini: it can be slow, unavailable or wrong, and what you write is sent to Google. Do not include personal or confidential data, and check anything important.",
     "inputPlaceholder": "Ask a question…",
     "send": "Send",
     "thinking": "Thinking…",
@@ -1039,6 +1040,8 @@
       "searchPeople": "Search by name or email…",
       "noPeople": "No matches. Type at least 2 letters of the name or email.",
       "removePerson": "Remove",
+      "addEmail": "Add {email}",
+      "peopleHint": "Not on the platform yet? Type their institutional e-mail and press Enter: they get access the first time they sign in with it.",
       "spatialTypes": {
         "POINT": "Points",
         "LINE": "Lines",
@@ -1172,7 +1175,11 @@
       "subtitle": "Select the variables to export",
       "empty": "No variables available.",
       "narrowed": "Only the variables that exist in your selection are shown ({shown} of {total}).",
-      "searchPlaceholder": "Search variable…"
+      "searchPlaceholder": "Search variable…",
+      "noMatrix": "No matrix",
+      "groupCount": "{chosen} of {total} selected",
+      "groupSelect": "Select all",
+      "groupClear": "Clear"
     },
     "dateRange": {
       "title": "Date Range",
@@ -1185,7 +1192,7 @@
     },
     "export": {
       "title": "Export Settings",
-      "subtitle": "You will get a table (one row per measurement), not a map or an image.",
+      "subtitle": "You get a table in the same layout as the upload template (one row per sample, one column per variable), so you can upload it again as it is.",
       "fileFormat": "File Format",
       "excelLabel": "Excel (.xlsx)",
       "excelSub": "Recommended for analysis",
@@ -1201,6 +1208,7 @@
       "sites": "Sites:",
       "variables": "Variables:",
       "estimatedRecords": "Estimated records:",
+      "fileRows": "Rows in the file (one per sample):",
       "calculating": "calculating…",
       "incompleteTitle": "Incomplete selection",
       "incompleteBody": "To download you still need to choose: {items}.",
@@ -1390,7 +1398,7 @@
     "subtitle": "Access with your institutional account. We'll take you to the secure sign-in.",
     "expiredBanner": "Your session expired. We're redirecting you to sign in again…",
     "button": "Sign In",
-    "footerNote": "Registration, email verification, and password recovery are handled on the sign-in screen.",
+    "footerNote": "Use your institutional e-mail. Access to restricted datasets is granted by each dataset's owners.",
     "backHome": "← Back to home"
   },
   "users": {

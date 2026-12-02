@@ -560,6 +560,8 @@ export interface FilterOption {
   id?: number;
   code?: string;
   label: string;
+  /** Set on variables: the sample matrix they belong to (SOIL, LEAF…), so a picker can group them. */
+  matrix?: string | null;
 }
 
 export interface VisualizationQuery {
@@ -934,6 +936,8 @@ export interface DownloadFacets {
 export interface DownloadExportQuery extends DownloadFilters {
   format?: FileFormat;
   include_metadata?: boolean;
+  /** Language of the column names in the file (the template's own: "en" or "es"). */
+  lang?: string;
 }
 
 export interface RecentDownload {
