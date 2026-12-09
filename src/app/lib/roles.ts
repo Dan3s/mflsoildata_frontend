@@ -22,6 +22,15 @@ export function canManageCatalog(roles: string[] | undefined): boolean {
   return hasRole(roles, "database_editor", "admin");
 }
 
+/**
+ * May take data out of the platform (the Download section and every export button).
+ * Viewers read, map and chart what they may see but cannot download it, so the roles
+ * are the same as for uploading: editors, database editors and admins.
+ */
+export function canDownload(roles: string[] | undefined): boolean {
+  return hasRole(roles, "editor", "database_editor", "admin");
+}
+
 export function isAdmin(roles: string[] | undefined): boolean {
   return hasRole(roles, "admin");
 }

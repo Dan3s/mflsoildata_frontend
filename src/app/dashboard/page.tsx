@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
-import { canUpload, canManageCatalog } from "@/app/lib/roles";
+import { canDownload, canUpload, canManageCatalog } from "@/app/lib/roles";
 import { readGlobalFilters } from "@/app/lib/globalFilters";
 import { dashboardService, datasetService } from "@/app/services";
 import type { DatasetCatalogueItem } from "@/app/services";
@@ -128,6 +128,7 @@ export default async function DashboardPage({
           initialItems={items}
           canEdit={canUpload(session?.roles)}
           canEditQc={canManageCatalog(session?.roles)}
+          canDownload={canDownload(session?.roles)}
           filters={{ institution, matrix, year }}
           accessibleProjectIds={accessibleProjectIds}
         />

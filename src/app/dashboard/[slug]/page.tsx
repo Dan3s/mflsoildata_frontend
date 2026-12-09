@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
-import { canUpload, canManageCatalog, isAdmin } from "@/app/lib/roles";
+import { canDownload, canUpload, canManageCatalog, isAdmin } from "@/app/lib/roles";
 import { readGlobalFilters } from "@/app/lib/globalFilters";
 import { dashboardService, mapService } from "@/app/services";
 import MapView from "../components/MapView";
@@ -74,6 +74,7 @@ export default async function DashboardSectionPage({
       dashboardService.getVariableOptions(),
     ]);
 
+    const session = await auth();
     const projectOptions = projectOptionsResult.status === "fulfilled" ? projectOptionsResult.value : [];
     const summary = summaryResult.status === "fulfilled" ? summaryResult.value : null;
     const sites = sitesResult.status === "fulfilled" ? sitesResult.value.items : [];
@@ -88,6 +89,7 @@ export default async function DashboardSectionPage({
         initialInstitution={globalFilters.institution}
         initialCountry={globalFilters.country}
         initialProjectId={initialProjectId}
+        canDownload={canDownload(session?.roles)}
       />
     );
   }
@@ -111,6 +113,21 @@ export default async function DashboardSectionPage({
   }
 
   if (slug === "download") {
+    const session = await auth();
+    // Viewers cannot download: the API refuses the export too, this just explains it.
+    if (!canDownload(session?.roles)) {
+      return (
+        <div className="px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center shadow-sm">
+            <h1 className="text-2xl font-semibold text-amber-800">{t("restrictedTitle")}</h1>
+            <p className="mt-2 text-sm text-amber-700">{t("downloadRestrictedBody")}</p>
+            <Link href="/dashboard" className="mt-4 inline-flex text-sm font-medium text-brand-800 hover:underline">
+              {t("backToDashboard")}
+            </Link>
+          </div>
+        </div>
+      );
+    }
     const query = await searchParams;
     const projectParam = Number(Array.isArray(query.project_id) ? query.project_id[0] : query.project_id);
     const initialProjectId = Number.isFinite(projectParam) && projectParam > 0 ? projectParam : undefined;
@@ -124,7 +141,6 @@ export default async function DashboardSectionPage({
     const variableOptions = variableOptionsResult.status === "fulfilled" ? variableOptionsResult.value : [];
     const countryOptions = countryOptionsResult.status === "fulfilled" ? countryOptionsResult.value : [];
 
-    const session = await auth();
     const globalFilters = await readGlobalFilters();
     return (
       <DownloadView
