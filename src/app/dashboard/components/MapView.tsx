@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -23,6 +24,8 @@ type MapViewProps = {
   initialCountry?: string;
   /** From a dataset's "View on map" link. */
   initialProjectId?: string;
+  /** Viewers cannot take data out: the export button is shown locked. */
+  canDownload?: boolean;
 };
 
 type MapDraftFilters = {
@@ -167,7 +170,7 @@ function SiteListItem({
   );
 }
 
-export default function MapView({ projectOptions, initialSites, initialSummary, variableOptions, initialInstitution, initialCountry, initialProjectId }: MapViewProps) {
+export default function MapView({ projectOptions, initialSites, initialSummary, variableOptions, initialInstitution, initialCountry, initialProjectId, canDownload = true }: MapViewProps) {
   const tf = useTranslations("filters");
   const institutionOptions = useInstitutionOptions();
   const router = useRouter();
@@ -554,13 +557,26 @@ export default function MapView({ projectOptions, initialSites, initialSummary, 
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleOpenExport}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-200 bg-white px-5 text-sm font-medium text-gray-700 shadow-sm transition hover:border-brand-200 hover:text-brand-800"
-              >
-                {exportLabel}
-              </button>
+              {canDownload ? (
+                <button
+                  type="button"
+                  onClick={handleOpenExport}
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-200 bg-white px-5 text-sm font-medium text-gray-700 shadow-sm transition hover:border-brand-200 hover:text-brand-800"
+                >
+                  {exportLabel}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-disabled="true"
+                  title={t("exportLocked")}
+                  onClick={(e) => e.preventDefault()}
+                  className="inline-flex h-11 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-5 text-sm font-medium text-gray-400"
+                >
+                  <Lock className="h-4 w-4" aria-hidden />
+                  {t("export")}
+                </button>
+              )}
             </div>
           </div>
 
