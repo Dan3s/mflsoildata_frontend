@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { canUpload, canManageCatalog, isAdmin } from "@/app/lib/roles";
+import { Lock } from "lucide-react";
+import { canDownload, canUpload, canManageCatalog, isAdmin } from "@/app/lib/roles";
 import Logo from "@/app/components/Logo";
 import PartnerLogo from "@/app/components/PartnerLogo";
 import LanguageSwitcher from "@/app/components/LanguageSwitcher";
@@ -12,12 +14,11 @@ type SidebarItem = {
   href: string;
   labelKey: string;
   icon: React.ReactNode;
-  /** When true, only editors/admins see this item. */
-  requiresUpload?: boolean;
-  /** When true, only database_editors/admins see this item. */
-  requiresReview?: boolean;
-  /** When true, only admins see this item. */
-  requiresAdmin?: boolean;
+  /**
+   * Which role may open the section. Everyone sees every item; the ones the role does
+   * not allow are shown locked, with a hint to ask an administrator for more permissions.
+   */
+  access?: "upload" | "download" | "review" | "admin";
 };
 
 type SidebarProps = {
@@ -66,7 +67,7 @@ const sidebarItems: SidebarItem[] = [
   {
     href: "/dashboard/upload",
     labelKey: "nav.upload",
-    requiresUpload: true,
+    access: "upload",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path d="M12 16V4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -78,6 +79,7 @@ const sidebarItems: SidebarItem[] = [
   {
     href: "/dashboard/download",
     labelKey: "nav.download",
+    access: "download",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path d="M12 4v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -89,7 +91,7 @@ const sidebarItems: SidebarItem[] = [
   {
     href: "/dashboard/logs",
     labelKey: "nav.logs",
-    requiresReview: true,
+    access: "review",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path d="M8 6h11M8 12h11M8 18h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -100,7 +102,7 @@ const sidebarItems: SidebarItem[] = [
   {
     href: "/dashboard/users",
     labelKey: "nav.users",
-    requiresAdmin: true,
+    access: "admin",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
         <circle cx="9" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.5" />
@@ -116,15 +118,19 @@ const sidebarItems: SidebarItem[] = [
 export default function Sidebar({ roles, userName, primaryRole, logoutAction }: SidebarProps) {
   const pathname = usePathname();
   const t = useTranslations();
-  const allowUpload = canUpload(roles);
-  const allowReview = canManageCatalog(roles);
-  const allowAdmin = isAdmin(roles);
-  const visibleItems = sidebarItems.filter(
-    (item) =>
-      (!item.requiresUpload || allowUpload) &&
-      (!item.requiresReview || allowReview) &&
-      (!item.requiresAdmin || allowAdmin),
-  );
+  const allowed = {
+    upload: canUpload(roles),
+    download: canDownload(roles),
+    review: canManageCatalog(roles),
+    admin: isAdmin(roles),
+  };
+  // The hint for a locked section floats beside the menu (position: fixed), because the
+  // menu itself scrolls and would clip a tooltip drawn inside it.
+  const [tip, setTip] = useState<{ top: number; left: number } | null>(null);
+  const showTip = (el: HTMLElement) => {
+    const rect = el.getBoundingClientRect();
+    setTip({ top: rect.top + rect.height / 2, left: rect.right + 8 });
+  };
 
   return (
     <aside className="flex h-full w-full flex-col bg-brand-900 text-brand-100">
@@ -139,7 +145,31 @@ export default function Sidebar({ roles, userName, primaryRole, logoutAction }: 
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm">
-        {visibleItems.map((item) => {
+        {sidebarItems.map((item) => {
+          if (item.access && !allowed[item.access]) {
+            return (
+              <button
+                key={item.href}
+                type="button"
+                aria-disabled="true"
+                aria-label={`${t(item.labelKey)}. ${t("nav.lockedHint")}`}
+                onMouseEnter={(e) => showTip(e.currentTarget)}
+                onMouseLeave={() => setTip(null)}
+                onFocus={(e) => showTip(e.currentTarget)}
+                onBlur={() => setTip(null)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  showTip(e.currentTarget);
+                }}
+                className="flex w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-left text-brand-100/40 transition-colors hover:bg-white/5"
+              >
+                <span className="text-brand-300/40">{item.icon}</span>
+                <span className="flex-1">{t(item.labelKey)}</span>
+                <Lock className="h-3.5 w-3.5 shrink-0 text-brand-300/60" aria-hidden />
+              </button>
+            );
+          }
+
           // "/dashboard" is the index route, so it must match exactly; otherwise it
           // would stay highlighted on every sub-route (e.g. /dashboard/download).
           const isIndex = item.href === "/dashboard";
@@ -161,6 +191,16 @@ export default function Sidebar({ roles, userName, primaryRole, logoutAction }: 
           );
         })}
       </nav>
+
+      {tip ? (
+        <div
+          role="tooltip"
+          style={{ top: tip.top, left: tip.left, transform: "translateY(-50%)" }}
+          className="pointer-events-none fixed z-50 max-w-[16rem] rounded-lg bg-gray-900 px-3 py-2 text-xs font-medium leading-snug text-white shadow-lg"
+        >
+          {t("nav.lockedHint")}
+        </div>
+      ) : null}
 
       <div className="border-t border-white/10 p-4">
         <div className="mb-4 flex items-center justify-center rounded-2xl border border-brand-700 bg-brand-800 p-3">

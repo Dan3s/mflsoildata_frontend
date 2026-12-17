@@ -59,6 +59,7 @@
   "section": {
     "restrictedTitle": "Restricted access",
     "restrictedBody": "Data upload is available only to users with the Editor or Admin role. If you need access, ask an administrator to update your permissions.",
+    "downloadRestrictedBody": "Data download is available only to users with the Editor, Database Editor or Admin role. If you need it, ask an administrator to increase your permissions.",
     "notFoundTitle": "Section not found",
     "notFoundBody": "The requested route does not exist in the current menu.",
     "backToDashboard": "Back to dashboard",
@@ -90,7 +91,8 @@
     "ai": "AI Agent",
     "users": "Users",
     "about": "About",
-    "contact": "Contact"
+    "contact": "Contact",
+    "lockedHint": "Contact an administrator to increase your permissions."
   },
   "dataverse": {
     "browser": {
@@ -285,6 +287,7 @@
       "map": "View on map",
       "chart": "Chart it",
       "download": "Download",
+      "noDownload": "Your role does not allow downloading data. Contact an administrator to increase your permissions.",
       "noAccess": "The data in this dataset is restricted: only its record is visible. Ask its owner for access to view, chart or download it."
     },
     "updated": "Updated {date}",
@@ -1242,6 +1245,7 @@
     "subtitle": "Explore sites with coordinates, filter by project, and open each point to review its full detail without leaving the view.",
     "export": "Export",
     "exporting": "Refreshing...",
+    "exportLocked": "Your role does not allow exporting data. Contact an administrator to increase your permissions.",
     "clearFilters": "Clear filters",
     "projectFallback": "Project {id}",
     "variableFallback": "Variable {n}",

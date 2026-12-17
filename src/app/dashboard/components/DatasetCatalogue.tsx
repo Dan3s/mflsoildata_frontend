@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Search, X, Loader2, Database, ShieldCheck, Pencil, Check, Globe, Tag, Landmark, Layers, ArrowRight, Map as MapIcon, BarChart3, Download as DownloadIcon, Lock, FileSpreadsheet } from "lucide-react";
@@ -127,6 +127,9 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
+/** Whether the signed-in role may download data (viewers may not). Set once by the catalogue. */
+const CanDownloadContext = createContext(true);
+
 /**
  * From a dataset to its data: the same project, already chosen, on the map, in the
  * chart explorer or in the download. Each one is a plain link (so it can be opened
@@ -134,10 +137,18 @@ function Highlight({ text, query }: { text: string; query: string }) {
  */
 function ExploreLinks({ projectId, accessible, size = "sm" }: { projectId: number; accessible: boolean; size?: "sm" | "md" }) {
   const t = useTranslations("datasets.actions");
+  const canDownload = useContext(CanDownloadContext);
+  // `reason` is why a shortcut is disabled: no access to the data, or a role that cannot download.
   const items = [
-    { key: "map", href: `/dashboard/map?project_id=${projectId}`, icon: <MapIcon className="h-3.5 w-3.5" />, label: t("map") },
-    { key: "chart", href: `/dashboard/visualization?project_id=${projectId}`, icon: <BarChart3 className="h-3.5 w-3.5" />, label: t("chart") },
-    { key: "download", href: `/dashboard/download?project_id=${projectId}`, icon: <DownloadIcon className="h-3.5 w-3.5" />, label: t("download") },
+    { key: "map", href: `/dashboard/map?project_id=${projectId}`, icon: <MapIcon className="h-3.5 w-3.5" />, label: t("map"), reason: accessible ? null : t("noAccess") },
+    { key: "chart", href: `/dashboard/visualization?project_id=${projectId}`, icon: <BarChart3 className="h-3.5 w-3.5" />, label: t("chart"), reason: accessible ? null : t("noAccess") },
+    {
+      key: "download",
+      href: `/dashboard/download?project_id=${projectId}`,
+      icon: <DownloadIcon className="h-3.5 w-3.5" />,
+      label: t("download"),
+      reason: !accessible ? t("noAccess") : canDownload ? null : t("noDownload"),
+    },
   ];
   const base =
     size === "md"
@@ -147,7 +158,7 @@ function ExploreLinks({ projectId, accessible, size = "sm" }: { projectId: numbe
   return (
     <div className="flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
       {items.map((item) =>
-        accessible ? (
+        !item.reason ? (
           <Link
             key={item.key}
             href={item.href}
@@ -157,7 +168,7 @@ function ExploreLinks({ projectId, accessible, size = "sm" }: { projectId: numbe
             {item.label}
           </Link>
         ) : (
-          <span key={item.key} aria-disabled="true" title={t("noAccess")} className={`${base} cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400`}>
+          <span key={item.key} aria-disabled="true" title={item.reason} className={`${base} cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400`}>
             {item.icon}
             {item.label}
           </span>
@@ -661,12 +672,15 @@ export default function DatasetCatalogue({
   initialItems,
   canEdit,
   canEditQc,
+  canDownload = true,
   filters,
   accessibleProjectIds,
 }: {
   initialItems: DatasetCatalogueItem[];
   canEdit: boolean;
   canEditQc: boolean;
+  /** Viewers cannot download: the "Download" shortcut is shown locked. */
+  canDownload?: boolean;
   /** Projects whose DATA the user may open. null = unknown, so nothing is disabled. */
   accessibleProjectIds?: number[] | null;
   /** Institución/Matrix/Año, driven by the shared DashboardFilters bar above this component. */
@@ -726,6 +740,7 @@ export default function DatasetCatalogue({
   }, [filters?.institution, filters?.matrix, filters?.year]);
 
   return (
+    <CanDownloadContext.Provider value={canDownload}>
     <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
       <div>
         <h2 className="text-lg font-medium text-gray-900">{t("title")}</h2>
@@ -785,5 +800,6 @@ export default function DatasetCatalogue({
         />
       ) : null}
     </section>
+    </CanDownloadContext.Provider>
   );
 }

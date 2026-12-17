@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canManageCatalog, canUpload, hasRole, isAdmin, primaryRoleLabel } from "./roles";
+import { canDownload, canManageCatalog, canUpload, hasRole, isAdmin, primaryRoleLabel } from "./roles";
 
 describe("roles", () => {
   it("treats a missing or empty role list as no access", () => {
@@ -20,6 +20,13 @@ describe("roles", () => {
     expect(canManageCatalog(["database_editor"])).toBe(true);
     expect(canManageCatalog(["admin"])).toBe(true);
     expect(canUpload(["database_editor"])).toBe(true);
+  });
+
+  it("keeps downloads for editors and above: viewers cannot take data out", () => {
+    expect(canDownload(["viewer"])).toBe(false);
+    expect(canDownload(undefined)).toBe(false);
+    expect(canDownload([])).toBe(false);
+    for (const role of ["editor", "database_editor", "admin"]) expect(canDownload([role])).toBe(true);
   });
 
   it("keeps viewers read-only", () => {

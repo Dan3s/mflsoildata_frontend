@@ -59,6 +59,7 @@
   "section": {
     "restrictedTitle": "Acceso restringido",
     "restrictedBody": "La carga de datos está disponible solo para usuarios con rol Editor o Admin. Si necesitas acceso, solicita a un administrador que actualice tus permisos.",
+    "downloadRestrictedBody": "La descarga de datos está disponible solo para usuarios con rol Editor, Database Editor o Admin. Si la necesitas, solicita a un administrador que aumente tus permisos.",
     "notFoundTitle": "Sección no encontrada",
     "notFoundBody": "La ruta solicitada no existe en el menú actual.",
     "backToDashboard": "Volver al dashboard",
@@ -90,7 +91,8 @@
     "ai": "Agente IA",
     "users": "Usuarios",
     "about": "Acerca de",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "lockedHint": "Contacta a un administrador para aumentar tus permisos."
   },
   "dataverse": {
     "browser": {
@@ -285,6 +287,7 @@
       "map": "Ver en el mapa",
       "chart": "Graficar",
       "download": "Descargar",
+      "noDownload": "Tu rol no permite descargar datos. Contacta a un administrador para aumentar tus permisos.",
       "noAccess": "Los datos de este dataset son restringidos: solo se ve su ficha. Pide acceso a su responsable para verlos, graficarlos o descargarlos."
     },
     "updated": "Actualizado {date}",
@@ -1242,6 +1245,7 @@
     "subtitle": "Explora los sitios con coordenadas, filtra por proyecto y abre cada punto para revisar su detalle completo sin salir de la vista.",
     "export": "Exportar",
     "exporting": "Actualizando...",
+    "exportLocked": "Tu rol no permite exportar datos. Contacta a un administrador para aumentar tus permisos.",
     "clearFilters": "Limpiar filtros",
     "projectFallback": "Proyecto {id}",
     "variableFallback": "Variable {n}",
